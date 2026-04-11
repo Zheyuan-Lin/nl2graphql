@@ -1,0 +1,58 @@
+{
+  "data": {
+    "__schema": {
+      "types": [
+        {
+          "name": "Query",
+          "kind": "OBJECT",
+          "fields": [
+            {
+              "name": "subject",
+              "args": [],
+              "type": {
+                "kind": "LIST",
+                "name": null,
+                "ofType": { "kind": "OBJECT", "name": "subject", "ofType": null }
+              }
+            },
+            {
+              "name": "_subject_count",
+              "args": [],
+              "type": { "kind": "SCALAR", "name": "Int", "ofType": null }
+            }
+          ]
+        },
+        {
+          "name": "subject",
+          "kind": "OBJECT",
+          "description": "Subject",
+          "fields": [
+            {
+              "name": "submitter_id",
+              "type": { "kind": "SCALAR", "name": "String", "ofType": null }
+            },
+            {
+              "name": "timings",
+              "type": {
+                "kind": "LIST",
+                "name": null,
+                "ofType": { "kind": "OBJECT", "name": "timing", "ofType": null }
+              }
+            }
+          ]
+        },
+        {
+          "name": "timing",
+          "kind": "OBJECT",
+          "description": "Timing",
+          "fields": [
+            {
+              "name": "course",
+              "type": { "kind": "SCALAR", "name": "String", "ofType": null }
+            }
+          ]
+        }
+      ]
+    }
+  }
+}

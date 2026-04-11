@@ -1,12 +1,58 @@
-# Python
+# Byte-compiled / cache
 __pycache__/
 *.py[cod]
+*$py.class
+*.so
+.Python
+
+# Virtual environments
 .venv/
 venv/
-.env
+env/
 
-# IDE
+# Environment and secrets (never commit)
+.env
+.env.*
+!.env.example
+credentials.json
+*.pem
+
+# Packaging / build
+build/
+dist/
+*.egg-info/
+.eggs/
+*.egg
+
+# Testing & coverage
+.pytest_cache/
+.coverage
+.coverage.*
+htmlcov/
+.tox/
+.hypothesis/
+
+# Type checkers / linters
+.mypy_cache/
+.ruff_cache/
+.dmypy.json
+dmypy.json
+
+# Jupyter
+.ipynb_checkpoints/
+
+# OS
+.DS_Store
+Thumbs.db
+
+# IDE / editors
 .idea/
 .vscode/
 *.swp
 *.swo
+*~
+
+# Generated from live Gen3 commons (see data_models/README.md)
+data_models/gen3_introspection.json
+data_models/graph_topology.json
+data_models/test_results.json

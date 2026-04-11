@@ -1,0 +1,14 @@
+{
+  "subject.yaml": {
+    "description": "Test subject",
+    "properties": {
+      "type": { "enum": ["subject"] },
+      "sex": {
+        "enum": ["Male", "Female", "Unknown"]
+      },
+      "consortium": {
+        "enum": ["COG", "AIEOP"]
+      }
+    }
+  }
+}

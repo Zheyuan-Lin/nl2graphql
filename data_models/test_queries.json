@@ -1,0 +1,32 @@
+[
+  {
+    "name": "simple_count",
+    "description": "Count all subjects (Guppy-style; adjust field names to your endpoint)",
+    "query": "{ _subject_count }"
+  },
+  {
+    "name": "basic_query",
+    "description": "Fetch first subjects (adjust selection to your schema)",
+    "query": "{ subject(first: 10) { submitter_id sex race } }"
+  },
+  {
+    "name": "nested_query",
+    "description": "Subject with nested timings",
+    "query": "{ subject(first: 5) { submitter_id timings { course disease_phase } } }"
+  },
+  {
+    "name": "filter_by_field",
+    "description": "Filter subjects by sex",
+    "query": "{ subject(sex: \"Male\", first: 10) { submitter_id sex } }"
+  },
+  {
+    "name": "with_path_to",
+    "description": "Gen3 path filter (syntax varies by commons)",
+    "query": "{ subject(with_path_to: {type: \"timing\", course: \"Induction\"}) { submitter_id } }"
+  },
+  {
+    "name": "pagination",
+    "description": "Pagination",
+    "query": "{ subject(first: 20, offset: 0) { submitter_id } }"
+  }
+]

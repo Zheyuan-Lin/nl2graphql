@@ -21,9 +21,25 @@ Natural language to GraphQL for PCDC/Gen3 (Guppy). Converts user questions into 
 
 ## Setup
 
-- Python 3.
+- Python 3.10+.
+- Install: `pip install -r requirements.txt` (or `pip install -e ".[dev]"` for dev tools).
+- Copy `.env.example` to `.env` and set `GEN3_*` if you use the Gen3 tools.
 - Put `credentials.json` (Gen3 refresh credentials) in the project root for API access.
 - Optional: PCDC schema JSON and GitOps JSON for full mapping (see `graphql/nested.py`).
+
+## Roadmap tooling (Gen3)
+
+Following `ROADMAP.md` Phase 0–1:
+
+| Step | Command |
+|------|---------|
+| Introspect GraphQL | `python tools/introspect_gen3.py --endpoint <url> --output data_models/gen3_introspection.json` |
+| Test queries | `python tools/test_gen3_queries.py --endpoint <url> --queries data_models/test_queries.json` |
+| Build topology | `python tools/build_graph_topology.py --introspection data_models/gen3_introspection.json` |
+
+From the repo root, scripts add the project to `sys.path` so `python tools/...` works. Alternatively: `python -m tools.build_graph_topology ...`.
+
+Run tests: `pytest tests/ -v` (requires `pip install -r requirements-dev.txt`).
 
 ## Usage
 
