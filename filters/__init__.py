@@ -3,8 +3,8 @@
 from .conversion import (
     FILTER_TYPE,
     SchemaTypeHandler,
-    getGQLFilter,
     getFilterState,
+    getGQLFilter,
     parse_llm_response,
 )
 

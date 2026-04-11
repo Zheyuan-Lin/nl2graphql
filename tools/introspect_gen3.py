@@ -17,7 +17,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-import httpx
+import httpx  # noqa: E402
 
 # Standard introspection query (extends queryType with fields for summaries)
 INTROSPECTION_QUERY = """

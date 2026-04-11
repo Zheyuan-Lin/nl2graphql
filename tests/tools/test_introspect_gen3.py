@@ -7,7 +7,7 @@ import pytest
 
 pytest.importorskip("httpx")
 
-import tools.introspect_gen3 as intro
+import tools.introspect_gen3 as intro  # noqa: E402
 
 
 def test_introspect_gen3_success(tmp_path: Path) -> None:

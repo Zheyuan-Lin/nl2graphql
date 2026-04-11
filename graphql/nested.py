@@ -7,14 +7,95 @@ from typing import Any, Dict, List, Optional
 
 # Stop words for keyword extraction
 _STOP_WORDS = {
-    "the", "a", "an", "but", "on", "at", "to", "for", "of", "with", "by", "from", "up", "about",
-    "into", "through", "during", "before", "after", "above", "below", "between", "among", "under", "over",
-    "is", "are", "was", "were", "be", "been", "being", "have", "has", "had", "do", "does", "did",
-    "will", "would", "could", "should", "may", "might", "must", "can", "this", "that", "these", "those",
-    "i", "you", "he", "she", "it", "we", "they", "me", "him", "her", "us", "them", "my", "your", "his",
-    "her", "its", "our", "their", "who", "what", "when", "where", "why", "how",
-    "consists", "participants", "specifically", "classified", "located", "as",
-    "show", "find", "get", "select", "search", "list", "display", "return",
+    "the",
+    "a",
+    "an",
+    "but",
+    "on",
+    "at",
+    "to",
+    "for",
+    "of",
+    "with",
+    "by",
+    "from",
+    "up",
+    "about",
+    "into",
+    "through",
+    "during",
+    "before",
+    "after",
+    "above",
+    "below",
+    "between",
+    "among",
+    "under",
+    "over",
+    "is",
+    "are",
+    "was",
+    "were",
+    "be",
+    "been",
+    "being",
+    "have",
+    "has",
+    "had",
+    "do",
+    "does",
+    "did",
+    "will",
+    "would",
+    "could",
+    "should",
+    "may",
+    "might",
+    "must",
+    "can",
+    "this",
+    "that",
+    "these",
+    "those",
+    "i",
+    "you",
+    "he",
+    "she",
+    "it",
+    "we",
+    "they",
+    "me",
+    "him",
+    "her",
+    "us",
+    "them",
+    "my",
+    "your",
+    "his",
+    "her",
+    "its",
+    "our",
+    "their",
+    "who",
+    "what",
+    "when",
+    "where",
+    "why",
+    "how",
+    "consists",
+    "participants",
+    "specifically",
+    "classified",
+    "located",
+    "as",
+    "show",
+    "find",
+    "get",
+    "select",
+    "search",
+    "list",
+    "display",
+    "return",
 }
 
 
@@ -22,13 +103,16 @@ def extract_context_from_user_query(text: str) -> List[str]:
     """Extract keywords from user query (drop stop words, short tokens, numbers)."""
     words = re.split(r"[,.\s]+", text)
     return [
-        w for w in words
-        if w and len(w) >= 2 and w.lower() not in _STOP_WORDS and not w.isdigit()
+        w for w in words if w and len(w) >= 2 and w.lower() not in _STOP_WORDS and not w.isdigit()
     ]
 
 
 def parse_pcdc_schema_prod(file: str) -> Dict[str, List[str]]:
-    """Recursively extract enum value -> list of property names from PCDC schema JSON. Writes processed_pcdc_schema_prod.json."""
+    """Recursively map enum values to property names from PCDC schema JSON.
+
+    Writes processed_pcdc_schema_prod.json next to the input file.
+    """
+
     def recursive_enum_extract(obj: Any, current_key: str = None, result: Dict = None) -> Dict:
         if result is None:
             result = {}
@@ -64,7 +148,11 @@ def parse_pcdc_schema_prod(file: str) -> Dict[str, List[str]]:
 
 
 def parse_gitops(file: str) -> Dict[str, List[str]]:
-    """Recursively extract field name -> list of table names from GitOps JSON. Writes processed_gitops.json."""
+    """Recursively map field names to GitOps table names from GitOps JSON.
+
+    Writes processed_gitops.json next to the input file.
+    """
+
     def recursive_fields_extract(obj: Any, result: Dict = None) -> Dict:
         if result is None:
             result = {}
@@ -117,12 +205,14 @@ async def query_processed_pcdc_result(
         if len(mapping) == 1:
             return mapping[0]
         if len(mapping) > 1:
-            prompt = f'''
-Multiple medical terms from the query map to overlapping or conflicting database fields. Resolve to choose the most appropriate field.
+            prompt = f"""
+Multiple medical terms from the query map to overlapping or conflicting database fields.
+Resolve to choose the most appropriate field.
 Original Query: "{user_query}"
 Current Term: "{keyword}"
 Conflicting Fields: {mapping}
-From the list, select the ONE field name that best matches the user query. Return only that field name, no explanation.'''
+From the list, select the ONE field name that best matches the user query. \
+Return only that field name, no explanation."""
             llm_result = llm.invoke(prompt)
             content = llm_result.content if hasattr(llm_result, "content") else str(llm_result)
             return content.strip().strip('"')
@@ -150,13 +240,15 @@ async def query_processed_gitops_result(
             return ""
         if len(mapping) == 1:
             return mapping[0]
-        prompt = f'''
-Multiple GitOps field nodes map to the same PCDC property. Choose the most contextually appropriate node.
+        prompt = f"""
+Multiple GitOps field nodes map to the same PCDC property. \
+Choose the most contextually appropriate node.
 Original Query: "{user_query}"
 PCDC Schema Property: "{pcdc_schema}"
 Conflicting GitOps Field Nodes: {mapping}
-Examples: tumors+assessment → tumor_assessments; surgery/biopsy → biopsy_surgical_procedures; radiation → radiation_therapies.
-Return only the ONE node name, no explanation.'''
+Examples: tumors+assessment → tumor_assessments; surgery/biopsy → biopsy_surgical_procedures; \
+radiation → radiation_therapies.
+Return only the ONE node name, no explanation."""
         llm_result = llm.invoke(prompt)
         content = llm_result.content if hasattr(llm_result, "content") else str(llm_result)
         return content.strip().strip('"')
@@ -167,6 +259,15 @@ Return only the ONE node name, no explanation.'''
 
 def convert_to_executable_nested_graphql(nested_graphql: str, llm: Any) -> Optional[Dict[str, Any]]:
     """Turn raw nested filter content into executable { query, variables } for Guppy."""
+    _agg_q = (
+        "query GetAggregation($filter: JSON) { _aggregation { "
+        "subject(accessibility: all, filter: $filter) { _totalCount } } } }"
+    )
+    _nested_and = (
+        '{ "nested": { "path": "tumor_assessments", "AND": ['
+        '{ "IN": { "tumor_classification": ["Metastatic"] }}, '
+        '{ "IN": { "tumor_site": ["Skin"] } }] } }'
+    )
     prompt = f"""
 Generate an executable nested GraphQL version based on the following nested GraphQL result.
 
@@ -175,17 +276,18 @@ Input nested GraphQL result:
 
 Output format (JSON only, no explanation):
 {{
-  "query": "query GetAggregation($filter: JSON) {{ _aggregation {{ subject(accessibility: all, filter: $filter) {{ _totalCount }} }} }}",
+  "query": "{_agg_q}",
   "variables": {{
     "filter": {{
       "AND": [
         {{ "IN": {{ "consortium": ["INRG"] }}}},
-        {{ "nested": {{ "path": "tumor_assessments", "AND": [{{ "IN": {{ "tumor_classification": ["Metastatic"] }}}}, {{ "IN": {{ "tumor_site": ["Skin"] }}}}] }} }}
+        {_nested_and}
       ]
     }}
   }}
 }}
-Use aggregation query format; variables.filter must contain the full nested filter. Return only valid JSON."""
+Use aggregation query format; variables.filter must contain the full nested filter. \
+Return only valid JSON."""
     try:
         response = llm.invoke(prompt)
         response_content = response.content if hasattr(response, "content") else str(response)
@@ -195,7 +297,11 @@ Use aggregation query format; variables.filter must contain the full nested filt
         elif clean.startswith("```"):
             clean = clean[3:].rstrip("`").strip()
         guppy_graphql = json.loads(clean)
-        if isinstance(guppy_graphql, dict) and "query" in guppy_graphql and "variables" in guppy_graphql:
+        if (
+            isinstance(guppy_graphql, dict)
+            and "query" in guppy_graphql
+            and "variables" in guppy_graphql
+        ):
             return guppy_graphql
         return None
     except Exception as e:

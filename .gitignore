@@ -48,6 +48,7 @@ Thumbs.db
 # IDE / editors
 .idea/
 .vscode/
+*.code-workspace
 *.swp
 *.swo
 *~

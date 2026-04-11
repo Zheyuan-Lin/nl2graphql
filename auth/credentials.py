@@ -1,7 +1,7 @@
 """Generate access token for Guppy/GraphQL API (Gen3)."""
 
-import os
 import logging
+import os
 
 logger = logging.getLogger(__name__)
 

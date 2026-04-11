@@ -13,7 +13,7 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-from core.graph_topology import build_graph_topology, find_path
+from core.graph_topology import build_graph_topology, find_path  # noqa: E402
 
 
 def print_topology_summary(topology: dict) -> None:
@@ -33,9 +33,7 @@ def print_topology_summary(topology: dict) -> None:
 
     print("\nRelationships (sample):")
     for edge in topology["edges"][:10]:
-        print(
-            f"   - {edge['from']} --[{edge['field']}]--> {edge['to']} ({edge['cardinality']})"
-        )
+        print(f"   - {edge['from']} --[{edge['field']}]--> {edge['to']} ({edge['cardinality']})")
 
 
 def main() -> None:

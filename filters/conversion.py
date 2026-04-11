@@ -6,9 +6,10 @@ SchemaTypeHandler uses node_properties from utils.schema.loader.parse_pcdc_schem
 import json
 import logging
 import re
-from typing import Dict, List, Any, Optional, Tuple
+from typing import Any, Dict, List, Optional, Tuple
 
 logger = logging.getLogger(__name__)
+
 
 # Filter type constants
 class FILTER_TYPE:
@@ -17,6 +18,7 @@ class FILTER_TYPE:
     STANDARD = "STANDARD"
     OPTION = "OPTION"
     RANGE = "RANGE"
+
 
 FilterState = Dict[str, Any]
 GqlFilter = Dict[str, Any]
@@ -53,7 +55,9 @@ class SchemaTypeHandler:
         self._field_type_cache[field_path] = result
         return result
 
-    def parse_filter_value(self, field_name: str, filter_values: Dict[str, Any]) -> Optional[GqlSimpleFilter]:
+    def parse_filter_value(
+        self, field_name: str, filter_values: Dict[str, Any]
+    ) -> Optional[GqlSimpleFilter]:
         field_type, _ = self.get_field_type_info(field_name)
         filter_type = filter_values.get("__type")
         if filter_type == FILTER_TYPE.OPTION:
@@ -64,7 +68,9 @@ class SchemaTypeHandler:
             lower_bound = filter_values.get("lowerBound")
             upper_bound = filter_values.get("upperBound")
             if lower_bound is not None and upper_bound is not None:
-                return {"AND": [{"GTE": {field_name: lower_bound}}, {"LTE": {field_name: upper_bound}}]}
+                return {
+                    "AND": [{"GTE": {field_name: lower_bound}}, {"LTE": {field_name: upper_bound}}]
+                }
             elif lower_bound is not None:
                 return {"GTE": {field_name: lower_bound}}
             elif upper_bound is not None:
@@ -78,7 +84,9 @@ class SchemaTypeHandler:
         return None
 
 
-def parse_anchored_filters(field_name: str, filter_values: Dict[str, Any], combine_mode: str) -> List[Dict[str, Any]]:
+def parse_anchored_filters(
+    field_name: str, filter_values: Dict[str, Any], combine_mode: str
+) -> List[Dict[str, Any]]:
     logger.warning("Anchored filter parsing not fully implemented: %s", field_name)
     return []
 
@@ -123,7 +131,9 @@ def getGQLFilter(
                         nested_filter_indices[path] = nested_filter_index
                         nested_filters.append({"nested": {"path": path, combine_mode: []}})
                         nested_filter_index += 1
-                    nested_filters[nested_filter_indices[path]]["nested"][combine_mode].append({"AND": nested["AND"]})
+                    nested_filters[nested_filter_indices[path]]["nested"][combine_mode].append(
+                        {"AND": nested["AND"]}
+                    )
         else:
             simple_filter = parse_simple_filter(field_name, filter_values, schema_handler)
             if simple_filter is not None:
@@ -133,10 +143,16 @@ def getGQLFilter(
                         nested_filter_indices[path] = nested_filter_index
                         nested_filters.append({"nested": {"path": path, combine_mode: []}})
                         nested_filter_index += 1
-                    nested_filters[nested_filter_indices[path]]["nested"][combine_mode].append(simple_filter)
+                    nested_filters[nested_filter_indices[path]]["nested"][combine_mode].append(
+                        simple_filter
+                    )
                 else:
                     simple_filters.append(simple_filter)
-    return {combine_mode: simple_filters + nested_filters} if simple_filters or nested_filters else None
+    return (
+        {combine_mode: simple_filters + nested_filters}
+        if simple_filters or nested_filters
+        else None
+    )
 
 
 def getFilterState(gql_filter: Optional[GqlFilter]) -> Optional[FilterState]:
@@ -153,7 +169,11 @@ def getFilterState(gql_filter: Optional[GqlFilter]) -> Optional[FilterState]:
             value = filter_value[value_combinator]
             if value_combinator == "IN":
                 for field, val in value.items():
-                    values[field] = {"__type": FILTER_TYPE.OPTION, "selectedValues": val, "isExclusion": False}
+                    values[field] = {
+                        "__type": FILTER_TYPE.OPTION,
+                        "selectedValues": val,
+                        "isExclusion": False,
+                    }
             elif value_combinator in ("GTE", "LTE") and isinstance(value, dict):
                 for field, val in value.items():
                     if field not in values:
@@ -179,7 +199,11 @@ def getFilterState(gql_filter: Optional[GqlFilter]) -> Optional[FilterState]:
                     nv = nested_filter[nvc]
                     if nvc == "IN":
                         for field, val in nv.items():
-                            values[f"{path}.{field}"] = {"__type": FILTER_TYPE.OPTION, "selectedValues": val, "isExclusion": False}
+                            values[f"{path}.{field}"] = {
+                                "__type": FILTER_TYPE.OPTION,
+                                "selectedValues": val,
+                                "isExclusion": False,
+                            }
         return {"__combineMode": combinator, "__type": FILTER_TYPE.STANDARD, "value": values}
     return None
 

@@ -17,9 +17,9 @@ _ROOT = Path(__file__).resolve().parent.parent
 if str(_ROOT) not in sys.path:
     sys.path.insert(0, str(_ROOT))
 
-import httpx
-from rich.console import Console
-from rich.table import Table
+import httpx  # noqa: E402
+from rich.console import Console  # noqa: E402
+from rich.table import Table  # noqa: E402
 
 console = Console()
 
@@ -72,7 +72,9 @@ class Gen3QueryTester:
             }
 
     def test_all(self, test_cases: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
-        return [self.test_query(tc["name"], tc["query"], tc.get("description", "")) for tc in test_cases]
+        return [
+            self.test_query(tc["name"], tc["query"], tc.get("description", "")) for tc in test_cases
+        ]
 
     def print_summary(self, results: List[Dict[str, Any]]) -> None:
         table = Table(title="Gen3 query test results")

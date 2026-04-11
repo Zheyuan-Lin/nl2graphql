@@ -6,6 +6,7 @@ Import from subpackages, e.g.:
   from graphql.flat import build_graphql_query
 """
 
+from agents import AgentContext, AgenticPipeline, AgentResult, setup_nl2graphql_logging
 from auth import generate_access_token
 from graphql.flat import (
     build_graphql_filter,
@@ -42,4 +43,8 @@ __all__ = [
     "convert_to_executable_nested_graphql",
     "generate_access_token",
     "session_manager",
+    "AgenticPipeline",
+    "AgentContext",
+    "AgentResult",
+    "setup_nl2graphql_logging",
 ]

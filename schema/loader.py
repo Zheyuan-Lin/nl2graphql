@@ -2,7 +2,7 @@
 
 import json
 import re
-from typing import Dict, List, Any, Tuple
+from typing import Any, Dict, Tuple
 
 
 def parse_pcdc_schema(schema_file: str) -> Tuple[Dict, Dict]:
@@ -22,8 +22,12 @@ def parse_pcdc_schema(schema_file: str) -> Tuple[Dict, Dict]:
                         node_properties[node_type] = {}
                         for prop, details in value["properties"].items():
                             if prop not in [
-                                "type", "id", "project_id", "created_datetime",
-                                "updated_datetime", "state",
+                                "type",
+                                "id",
+                                "project_id",
+                                "created_datetime",
+                                "updated_datetime",
+                                "state",
                             ]:
                                 node_properties[node_type][prop] = details
                                 if "enum" in details:
@@ -35,21 +39,46 @@ def parse_pcdc_schema(schema_file: str) -> Tuple[Dict, Dict]:
                                             term_mappings[term_name] = prop
         else:
             node_properties["subject"] = {
-                "consortium": {"enum": ["INSTRuCT", "MaGIC", "INRG", "NODAL", "INTERACT", "HIBISCUS", "ALL"]},
+                "consortium": {
+                    "enum": ["INSTRuCT", "MaGIC", "INRG", "NODAL", "INTERACT", "HIBISCUS", "ALL"]
+                },
                 "sex": {"enum": ["Female", "Male", "Other", "Unknown", "Not Reported"]},
-                "race": {"enum": [
-                    "American Indian or Alaska Native", "Asian", "Black or African American",
-                    "Native Hawaiian or Other Pacific Islander", "White", "Multiple races",
-                    "Other", "Unknown", "Not Reported",
-                ]},
-                "ethnicity": {"enum": ["Hispanic or Latino", "Not Hispanic or Latino", "Unknown", "Not Reported"]},
+                "race": {
+                    "enum": [
+                        "American Indian or Alaska Native",
+                        "Asian",
+                        "Black or African American",
+                        "Native Hawaiian or Other Pacific Islander",
+                        "White",
+                        "Multiple races",
+                        "Other",
+                        "Unknown",
+                        "Not Reported",
+                    ]
+                },
+                "ethnicity": {
+                    "enum": [
+                        "Hispanic or Latino",
+                        "Not Hispanic or Latino",
+                        "Unknown",
+                        "Not Reported",
+                    ]
+                },
                 "age_at_censor_status": {"type": ["number"]},
             }
             term_mappings = {
-                "male": "sex", "female": "sex", "men": "sex", "women": "sex",
-                "age": "age_at_censor_status", "years old": "age_at_censor_status",
-                "multiracial": "race", "white": "race", "black": "race", "asian": "race",
-                "hispanic": "ethnicity", "latino": "ethnicity",
+                "male": "sex",
+                "female": "sex",
+                "men": "sex",
+                "women": "sex",
+                "age": "age_at_censor_status",
+                "years old": "age_at_censor_status",
+                "multiracial": "race",
+                "white": "race",
+                "black": "race",
+                "asian": "race",
+                "hispanic": "ethnicity",
+                "latino": "ethnicity",
             }
 
         return node_properties, term_mappings
@@ -62,22 +91,42 @@ def _fallback_schema() -> Tuple[Dict, Dict]:
     """Return minimal fallback schema on parse failure."""
     node_properties = {
         "subject": {
-            "consortium": {"enum": ["INSTRuCT", "MaGIC", "INRG", "NODAL", "INTERACT", "HIBISCUS", "ALL"]},
+            "consortium": {
+                "enum": ["INSTRuCT", "MaGIC", "INRG", "NODAL", "INTERACT", "HIBISCUS", "ALL"]
+            },
             "sex": {"enum": ["Female", "Male", "Other", "Unknown", "Not Reported"]},
-            "race": {"enum": [
-                "American Indian or Alaska Native", "Asian", "Black or African American",
-                "Native Hawaiian or Other Pacific Islander", "White", "Multiple races",
-                "Other", "Unknown", "Not Reported",
-            ]},
-            "ethnicity": {"enum": ["Hispanic or Latino", "Not Hispanic or Latino", "Unknown", "Not Reported"]},
+            "race": {
+                "enum": [
+                    "American Indian or Alaska Native",
+                    "Asian",
+                    "Black or African American",
+                    "Native Hawaiian or Other Pacific Islander",
+                    "White",
+                    "Multiple races",
+                    "Other",
+                    "Unknown",
+                    "Not Reported",
+                ]
+            },
+            "ethnicity": {
+                "enum": ["Hispanic or Latino", "Not Hispanic or Latino", "Unknown", "Not Reported"]
+            },
             "age_at_censor_status": {"type": ["number"]},
         }
     }
     term_mappings = {
-        "male": "sex", "female": "sex", "men": "sex", "women": "sex",
-        "age": "age_at_censor_status", "years old": "age_at_censor_status",
-        "multiracial": "race", "white": "race", "black": "race", "asian": "race",
-        "hispanic": "ethnicity", "latino": "ethnicity",
+        "male": "sex",
+        "female": "sex",
+        "men": "sex",
+        "women": "sex",
+        "age": "age_at_censor_status",
+        "years old": "age_at_censor_status",
+        "multiracial": "race",
+        "white": "race",
+        "black": "race",
+        "asian": "race",
+        "hispanic": "ethnicity",
+        "latino": "ethnicity",
     }
     return node_properties, term_mappings
 
@@ -98,10 +147,18 @@ def standardize_terms(user_input: str, term_mappings: Dict) -> str:
     """Standardize user input terms to PCDC schema terms (e.g. male -> sex)."""
     standardized_input = user_input
     common_mappings = {
-        "male": "sex", "female": "sex", "men": "sex", "women": "sex",
-        "age": "age_at_censor_status", "years old": "age_at_censor_status",
-        "multiracial": "race", "white": "race", "black": "race", "asian": "race",
-        "hispanic": "ethnicity", "latino": "ethnicity",
+        "male": "sex",
+        "female": "sex",
+        "men": "sex",
+        "women": "sex",
+        "age": "age_at_censor_status",
+        "years old": "age_at_censor_status",
+        "multiracial": "race",
+        "white": "race",
+        "black": "race",
+        "asian": "race",
+        "hispanic": "ethnicity",
+        "latino": "ethnicity",
     }
     for term, mapped_term in common_mappings.items():
         pattern = re.compile(r"\b" + re.escape(term) + r"\b", re.IGNORECASE)

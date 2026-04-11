@@ -7,19 +7,25 @@ from typing import Any, Dict, Optional
 def create_enhanced_prompt(user_query: str, schema_info: Dict[str, Any]) -> str:
     """Create prompt for flat/single-call GraphQL generation with schema and examples."""
     schema_str = json.dumps(schema_info, indent=2)
-    template = f"""You are a professional GraphQL query converter. Please convert the user's natural language query into the corresponding GraphQL query. \n
+    template = f"""You are a professional GraphQL query converter. Please convert the user's \
+natural language query into the corresponding GraphQL query. \n
       User query: {user_query} \n
       PCDC Schema information: {schema_str} \n
       Please construct the GraphQL query according to the following structure:
       1. Use variables like `$filter` for dynamic parameterization
       2. Use operators such as `AND`, `IN`, `GTE`, `LTE` to build complex filter conditions
       3. Apply the provided schema to ensure field names match exactly
-      4. For complex queries involving multiple entity types (like subject, lab, disease_characteristic), use a nested structure rather than separate queries
-      5. Always use subject as the root node, with other entities nested within it to maintain relationships
+      4. For complex queries involving multiple entity types (like subject, lab, \
+disease_characteristic), use a nested structure rather than separate queries
+      5. Always use subject as the root node, with other entities nested within it to \
+maintain relationships
       6. Return both the query and variables separately
-      7. IMPORTANT: For fields that belong to nested entities (e.g., histologies.histology, tumor_assessments.tumor_site), use the "nested" structure in the variables
-      8. IMPORTANT: Values for fields like sex, race, consortium should use proper capitalization (e.g., "Male", "Female", "Asian", "White", "INRG")
-      9. NOTE: Your generated variables will be automatically standardized to match the frontend format, so focus on expressing the query intent correctly rather than perfect syntax
+      7. IMPORTANT: For fields that belong to nested entities (e.g., histologies.histology, \
+tumor_assessments.tumor_site), use the "nested" structure in the variables
+      8. IMPORTANT: Values for fields like sex, race, consortium should use proper capitalization \
+(e.g., "Male", "Female", "Asian", "White", "INRG")
+      9. NOTE: Your generated variables will be automatically standardized to match the frontend \
+format, so focus on expressing the query intent correctly rather than perfect syntax
 
       Example for a simple query "Subjects who are multiracial":
 
@@ -54,7 +60,7 @@ def create_enhanced_prompt(user_query: str, schema_info: Dict[str, Any]) -> str:
       {{
         "AND": [
           {{ "AND": [
-            {{"GTE": {{"age_at_censor_status": 0}}}}, 
+            {{"GTE": {{"age_at_censor_status": 0}}}},
             {{"LTE": {{"age_at_censor_status": 18}}}}
           ]}}
         ]
@@ -119,7 +125,8 @@ def create_enhanced_prompt(user_query: str, schema_info: Dict[str, Any]) -> str:
       Please ensure that the generated query field names match the schema exactly.
       Please return the result in JSON format, including the following fields:
       1. query: GraphQL query string
-      2. variables: Query variables JSON object (WITHOUT a "filter" wrapper, just the direct query structure)
+      2. variables: Query variables JSON object (WITHOUT a "filter" wrapper, \
+just the direct query structure)
       """
     return template
 
@@ -135,7 +142,8 @@ def create_nested_query_prompt(
     history_str = ""
     if conversation_history:
         history_str = f"\nConversation history:\n{conversation_history}\n"
-    template = f"""You are a professional GraphQL query converter. Please convert the user's natural language query into the corresponding GraphQL query.
+    template = f"""You are a professional GraphQL query converter. Please convert the user's \
+natural language query into the corresponding GraphQL query.
 
 User query: {user_query}
 
@@ -150,7 +158,8 @@ Please construct the GraphQL query according to the following structure:
 3. Apply the provided schema to ensure field names match exactly
 4. Use nested query syntax to query related nodes
 5. Return both the query and variables separately
-6. IMPORTANT: Values for fields like sex, race, consortium should use proper capitalization (e.g., "Male", "Female", "Asian", "White", "INRG")
+6. IMPORTANT: Values for fields like sex, race, consortium should use proper capitalization \
+(e.g., "Male", "Female", "Asian", "White", "INRG")
 
 Example:
 For the query "Subjects with histology grade of Differentiating":
@@ -185,6 +194,7 @@ Variables:
 Please ensure that the generated query field names match the schema exactly.
 Please return the result in JSON format, including the following fields:
 1. query: GraphQL query string
-2. variables: Query variables JSON object (WITHOUT a "filter" wrapper, just the direct query structure)
+2. variables: Query variables JSON object (WITHOUT a "filter" wrapper, \
+just the direct query structure)
 """
     return template
